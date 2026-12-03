@@ -6,37 +6,29 @@ HTML
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101d43">
-<title>RUNNING WORLD</title>
+<title>RUNNING WORLD 3D</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101d43;color:white;font-family:Arial,sans-serif}
-.app{max-width:520px;margin:auto;min-height:100vh;padding:15px}
+.app{max-width:520px;margin:auto;min-height:100vh;padding:14px}
 header{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:23px;font-weight:900;color:#ffd94a}
-.stats{display:flex;gap:8px;font-size:13px}
+.logo{font-size:21px;font-weight:900;color:#ffd94a}
+.stats{display:flex;gap:6px;font-size:13px}
 .pill{background:#263b68;padding:9px;border-radius:20px}
-.level{margin-top:15px;background:#263b68;padding:12px;border-radius:15px}
+.level{margin-top:14px;background:#263b68;padding:12px;border-radius:15px}
 .bar{height:9px;background:#111d3b;border-radius:10px;margin-top:8px;overflow:hidden}
 .bar div{width:65%;height:100%;background:#ffcf37}
-.world{height:360px;margin-top:15px;border-radius:25px;overflow:hidden;position:relative;background:linear-gradient(#54c9fa 0%,#b4edff 57%,#69bf66 58%,#268b48 100%)}
-.sun{position:absolute;right:28px;top:25px;width:55px;height:55px;background:#ffe56c;border-radius:50%;box-shadow:0 0 35px #fff3a0}
-.cloud{position:absolute;font-size:42px}
-.c1{top:50px;left:25px}.c2{top:100px;right:45px}
-.hill{position:absolute;bottom:80px;width:150%;height:150px;left:-25%;background:#57a95d;border-radius:50% 50% 0 0}
-.road{position:absolute;bottom:-75px;left:18%;width:64%;height:235px;background:#64758c;transform:perspective(180px) rotateX(15deg);border:8px solid #8796a7;border-radius:50% 50% 0 0}
-.road:after{content:"";position:absolute;left:49%;height:100%;border-left:5px dashed white}
-.monument{position:absolute;bottom:115px;font-size:65px;filter:drop-shadow(3px 5px 2px #315b48)}
-.m1{left:15px}.m2{right:12px}
-.runner{position:absolute;bottom:23px;left:50%;transform:translateX(-50%);font-size:100px;filter:drop-shadow(3px 6px 3px #34445a)}
-.worldtitle{position:absolute;top:12px;left:0;right:0;text-align:center;color:#17355a;font-weight:900;font-size:19px;text-shadow:0 1px white}
-.distance{margin-top:15px;background:#263b68;border-radius:18px;padding:15px;text-align:center}
+.world{height:360px;margin-top:14px;border-radius:23px;overflow:hidden;position:relative;background:linear-gradient(#65d2fa,#c3efff 60%,#68b967 60%)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.worldtitle{position:absolute;top:13px;left:0;right:0;text-align:center;color:#17355a;font-weight:900;font-size:18px;text-shadow:0 1px 3px white;pointer-events:none}
+.distance{margin-top:14px;background:#263b68;border-radius:18px;padding:15px;text-align:center}
 .km{font-size:42px;font-weight:900;color:#65edb1}
 .reward{color:#ffd94a;margin-top:7px}
-.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
 .action{background:#263b68;border-radius:15px;padding:13px 4px;text-align:center;font-size:13px}
 .action span{display:block;font-size:25px;margin-bottom:6px}
 button{border:0;cursor:pointer;color:white;font-weight:bold}
-.start{width:100%;margin-top:15px;padding:19px;background:linear-gradient(90deg,#21d58b,#0abf72);border-radius:18px;font-size:19px;box-shadow:0 5px #087e53}
+.start{width:100%;margin-top:14px;padding:19px;background:linear-gradient(90deg,#21d58b,#0abf72);border-radius:18px;font-size:18px;box-shadow:0 5px #087e53}
 .secondary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .secondary button{padding:14px;background:#405783;border-radius:14px}
 .message{text-align:center;color:#b9c9e8;font-size:12px;margin:15px 0}
@@ -53,26 +45,20 @@ button{border:0;cursor:pointer;color:white;font-weight:bold}
 </header>
 
 <div class="level">
-<b>⭐ NIVEAU 12</b> <span style="float:right">650 / 1000 XP</span>
+<b>⭐ NIVEAU 12</b>
+<span style="float:right">650 / 1000 XP</span>
 <div class="bar"><div></div></div>
 </div>
 
 <div class="world">
-<div class="sun"></div>
-<div class="cloud c1">☁️</div>
-<div class="cloud c2">☁️</div>
+<canvas id="scene"></canvas>
 <div class="worldtitle">TON MONDE DE COURSE</div>
-<div class="hill"></div>
-<div class="monument m1">🗼</div>
-<div class="monument m2">🏛️</div>
-<div class="road"></div>
-<div class="runner" id="runner">🏃‍♂️</div>
 </div>
 
 <div class="distance">
 <div style="font-size:14px">TA DISTANCE PARCOURUE</div>
 <div class="km"><span id="km">0</span> km</div>
-<div class="reward">🎁 Prochaine récompense : 5 km</div>
+<div class="reward" id="reward">🎁 Prochaine récompense : 5 km</div>
 </div>
 
 <div class="actions">
@@ -87,46 +73,278 @@ button{border:0;cursor:pointer;color:white;font-weight:bold}
 <button onclick="changeAvatar()">👤 Mon Avatar</button>
 <button onclick="show('Mon Monde 🌎')">🌎 Mon Monde</button>
 </div>
-<div class="message" id="message">Chaque kilomètre te rapproche d'une nouvelle aventure !</div>
+<div class="message" id="message">Bienvenue dans ton univers 3D !</div>
 </div>
 
 <script>
 let km=Number(localStorage.getItem('rw3d_km')||0);
 let coins=Number(localStorage.getItem('rw3d_coins')||120);
-let running=false;
-let avatar=0;
-let seconds=0;
-let timer=null;
+let running=false,seconds=0,timer=null,avatar=0;
 
 function refresh(){
-document.getElementById('km').textContent=km.toFixed(1);
-document.getElementById('coins').textContent=coins;
-}
-function changeAvatar(){
-avatar=1-avatar;
-document.getElementById('runner').textContent=avatar?'🏃‍♀️':'🏃‍♂️';
+ document.getElementById('km').textContent=km.toFixed(1);
+ document.getElementById('coins').textContent=coins;
+ document.getElementById('reward').textContent=
+ '🎁 Prochaine récompense : '+(Math.floor(km/5)+1)*5+' km';
 }
 function show(text){
-document.getElementById('message').textContent=text;
+ document.getElementById('message').textContent=text;
+}
+function changeAvatar(){
+ avatar=1-avatar;
+ if(window.setRunnerAvatar) window.setRunnerAvatar(avatar);
+ show(avatar?'Avatar féminin sélectionné':'Avatar masculin sélectionné');
 }
 function startRun(){
-if(running){
-clearInterval(timer);
-running=false;
-document.querySelector('.start').textContent='🏃 COMMENCER À COURIR';
-show('Course arrêtée. Le GPS sera intégré dans la prochaine étape.');
-return;
-}
-running=true;
-seconds=0;
-document.querySelector('.start').textContent='⏹ ARRÊTER LA COURSE';
-show('Chronomètre de test démarré ! Le GPS réel reste à intégrer.');
-timer=setInterval(()=>{
-seconds++;
-show('Chronomètre de test : '+Math.floor(seconds/60)+' min '+seconds%60+' s');
-},1000);
+ if(running){
+  clearInterval(timer);running=false;
+  document.querySelector('.start').textContent='🏃 COMMENCER À COURIR';
+  show('Course arrêtée. Le GPS réel sera ajouté dans une prochaine étape.');
+  return;
+ }
+ running=true;seconds=0;
+ document.querySelector('.start').textContent='⏹ ARRÊTER LA COURSE';
+ show('Chronomètre de test démarré !');
+ timer=setInterval(()=>{
+  seconds++;
+  show('Chronomètre : '+Math.floor(seconds/60)+' min '+seconds%60+' s');
+ },1000);
 }
 refresh();
+</script>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const canvas=document.getElementById('scene');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x82dafa);
+scene.fog=new THREE.Fog(0x82dafa,18,55);
+
+const camera=new THREE.PerspectiveCamera(42,1,0.1,100);
+camera.position.set(0,4.2,10);
+camera.lookAt(0,1.5,0);
+
+let renderer;
+try{
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.2;
+}catch(e){
+ document.querySelector('.worldtitle').textContent='RUNNING WORLD';
+ console.warn('WebGL indisponible',e);
+ throw e;
+}
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x59834c,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.4);
+sun.position.set(-5,10,7);
+sun.castShadow=true;
+scene.add(sun);
+
+function mat(color,roughness=0.85){
+ return new THREE.MeshStandardMaterial({color,roughness});
+}
+const green=mat(0x55ad50);
+const grass=mat(0x79c75c);
+const roadMat=mat(0x626e80);
+const white=mat(0xffffff);
+
+function box(w,h,d,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);
+ m.castShadow=true;m.receiveShadow=true;
+ scene.add(m);return m;
+}
+
+// Sol et collines
+box(45,.2,55,green,0,-.15,-12);
+const hill=new THREE.Mesh(new THREE.SphereGeometry(12,24,16),grass);
+hill.scale.set(2,.35,.8);
+hill.position.set(0,0,-10);
+scene.add(hill);
+
+// Route
+box(4,.12,45,roadMat,0,-.02,-9);
+for(let z=9;z>-27;z-=3){
+ box(.12,.025,1.3,white,0,.06,z);
+}
+
+// Bordures
+box(.22,.2,45,white,-2.12,.02,-9);
+box(.22,.2,45,white,2.12,.02,-9);
+
+// Eiffel simplifiée
+const towerMat=mat(0x9b8064);
+function line(x1,y1,z1,x2,y2,z2,r,material){
+ const a=new THREE.Vector3(x1,y1,z1);
+ const b=new THREE.Vector3(x2,y2,z2);
+ const mesh=new THREE.Mesh(
+  new THREE.CylinderGeometry(r*.65,r,a.distanceTo(b),7),
+  material
+ );
+ mesh.position.copy(a).add(b).multiplyScalar(.5);
+ mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.sub(a).normalize());
+ scene.add(mesh);
+}
+function eiffel(x,z){
+ const h=3.6;
+ line(x-.75,.1,z,x,h,z,.075,towerMat);
+ line(x+.75,.1,z,x,h,z,.075,towerMat);
+ line(x-.75,.1,z,x+.75,.1,z,.06,towerMat);
+ line(x-.45,1.4,z,x+.45,1.4,z,.07,towerMat);
+ line(x-.3,2.5,z,x+.3,2.5,z,.06,towerMat);
+ line(x-.5,.8,z,x+.5,1.8,z,.035,towerMat);
+ line(x+.5,.8,z,x-.5,1.8,z,.035,towerMat);
+}
+eiffel(-3.3,-7);
+
+// Petit monument romain
+const stone=mat(0xe4c99b);
+function colosseum(){
+ box(2.4,1.6,.6,stone,3.3,1,-9);
+ box(2.6,.2,.8,stone,3.3,1.9,-9);
+ for(let x=2.5;x<=4.1;x+=.4){
+  const hole=new THREE.Mesh(
+   new THREE.BoxGeometry(.17,.55,.04),
+   mat(0x806a50)
+  );
+  hole.position.set(x,.85,-8.68);
+  scene.add(hole);
+ }
+}
+colosseum();
+
+// Arbres
+const trunk=mat(0x80512d);
+const leaves=mat(0x279c52);
+function tree(x,z){
+ box(.18,.9,.18,trunk,x,.45,z);
+ const top=new THREE.Mesh(new THREE.ConeGeometry(.65,1.5,7),leaves);
+ top.position.set(x,1.55,z);top.castShadow=true;
+ scene.add(top);
+}
+tree(-4,-5);tree(4,-4);tree(-4,-13);tree(4,-15);
+tree(-3,-20);tree(3,-23);
+
+// Nuages
+const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff});
+function cloud(x,y,z){
+ for(let i=0;i<3;i++){
+  const p=new THREE.Mesh(new THREE.SphereGeometry(.55,12,10),cloudMat);
+  p.position.set(x+i*.55,y+(i===1?.2:0),z);
+  scene.add(p);
+ }
+}
+cloud(-4,5,-12);cloud(2,5.7,-18);
+
+// Personnage 3D
+const runner=new THREE.Group();
+scene.add(runner);
+runner.position.set(0,.15,1.2);
+
+const skin=mat(0xe7a778);
+const shirt=mat(0x16b8e4);
+const shorts=mat(0x243b75);
+const shoes=mat(0xffffff);
+const hair=mat(0x30231d);
+
+function sphere(parent,r,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);
+ m.position.set(x,y,z);m.castShadow=true;
+ parent.add(m);return m;
+}
+function limb(parent,length,r,material){
+ const pivot=new THREE.Group();
+ parent.add(pivot);
+ const mesh=new THREE.Mesh(
+  new THREE.CylinderGeometry(r*.8,r,length,12),
+  material
+ );
+ mesh.position.y=-length/2;
+ mesh.castShadow=true;
+ pivot.add(mesh);
+ return pivot;
+}
+
+const torso=new THREE.Group();
+runner.add(torso);
+const body=new THREE.Mesh(
+ new THREE.CapsuleGeometry(.29,.72,5,12),shirt
+);
+body.position.y=1.35;
+body.castShadow=true;torso.add(body);
+
+const head=sphere(torso,.31,skin,0,2.05,0);
+sphere(torso,.32,hair,0,2.23,-.04);
+sphere(torso,.055,white,.12,2.08,.27);
+sphere(torso,.055,white,-.12,2.08,.27);
+sphere(torso,.025,mat(0x292929),.12,2.08,.32);
+sphere(torso,.025,mat(0x292929),-.12,2.08,.32);
+
+const hips=new THREE.Group();
+hips.position.y=.95;
+runner.add(hips);
+
+const legL=limb(hips,.75,.115,shorts);
+const legR=limb(hips,.75,.115,shorts);
+legL.position.x=-.17;
+legR.position.x=.17;
+const lowerL=limb(legL,.65,.085,skin);
+const lowerR=limb(legR,.65,.085,skin);
+lowerL.position.y=-.7;
+lowerR.position.y=-.7;
+
+const footL=box(.23,.12,.4,shoes,0,0,0);
+const footR=box(.23,.12,.4,shoes,0,0,0);
+legL.add(footL);legR.add(footR);
+footL.position.set(0,-1.05,.12);
+footR.position.set(0,-1.05,.12);
+
+const armL=limb(torso,.75,.09,skin);
+const armR=limb(torso,.75,.09,skin);
+armL.position.set(-.39,1.65,0);
+armR.position.set(.39,1.65,0);
+
+// Vêtement femme / homme
+let female=false;
+window.setRunnerAvatar=function(value){
+ female=!!value;
+ shirt.color.set(female?0xe84d9b:0x16b8e4);
+};
+
+// Animation
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const t=clock.getElapsedTime();
+ const speed=window.running?1.5:1;
+ const swing=Math.sin(t*7*speed)*.65;
+ legL.rotation.x=swing;
+ legR.rotation.x=-swing;
+ lowerL.rotation.x=Math.max(0,-swing)*1.1;
+ lowerR.rotation.x=Math.max(0,swing)*1.1;
+ armL.rotation.x=-swing*.8;
+ armR.rotation.x=swing*.8;
+ runner.position.y=.15+Math.abs(Math.sin(t*7))*0.07;
+ runner.rotation.y=Math.sin(t*.8)*.04;
+ renderer.render(scene,camera);
+}
+function resize(){
+ const w=canvas.clientWidth;
+ const h=canvas.clientHeight;
+ if(!w||!h)return;
+ renderer.setSize(w,h,false);
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas);
+resize();
+animate();
 </script>
 </body>
 </html>
