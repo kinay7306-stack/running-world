@@ -243,78 +243,120 @@ function cloud(x,y,z){
 cloud(-4,5,-12);cloud(2,5.7,-18);
 
 // Personnage 3D
-const runner=new THREE.Group();
-scene.add(runner);
-runner.position.set(0,.15,1.2);
+JavaScript
 
-const skin=mat(0xe7a778);
-const shirt=mat(0x16b8e4);
-const shorts=mat(0x243b75);
-const shoes=mat(0xffffff);
-const hair=mat(0x30231d);
+// Personnage 3D - avatar cartoon amélioré
+const runner = new THREE.Group();
 
-function sphere(parent,r,material,x,y,z){
- const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);
- m.position.set(x,y,z);m.castShadow=true;
- parent.add(m);return m;
-}
-function limb(parent,length,r,material){
- const pivot=new THREE.Group();
- parent.add(pivot);
- const mesh=new THREE.Mesh(
-  new THREE.CylinderGeometry(r*.8,r,length,12),
-  material
- );
- mesh.position.y=-length/2;
- mesh.castShadow=true;
- pivot.add(mesh);
- return pivot;
+const skin = new THREE.MeshStandardMaterial({color:0xffc28f, roughness:0.8});
+const shirt = new THREE.MeshStandardMaterial({color:0x168cff, roughness:0.7});
+const shorts = new THREE.MeshStandardMaterial({color:0x172b55, roughness:0.8});
+const shoes = new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.6});
+const hair = new THREE.MeshStandardMaterial({color:0x382016, roughness:0.9});
+const eyes = new THREE.MeshStandardMaterial({color:0x171717});
+const mouthMat = new THREE.MeshStandardMaterial({color:0x9d3e35});
+
+function avatarSphere(parent,x,y,z,sx,sy,sz,material) {
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1,24,16),
+    material
+  );
+  mesh.position.set(x,y,z);
+  mesh.scale.set(sx,sy,sz);
+  parent.add(mesh);
+  return mesh;
 }
 
-const torso=new THREE.Group();
-runner.add(torso);
-const body=new THREE.Mesh(
- new THREE.CapsuleGeometry(.29,.72,5,12),shirt
+function avatarCapsule(parent,radius,length,material,x,y,z) {
+  const mesh = new THREE.Mesh(
+    new THREE.CapsuleGeometry(radius,length,4,12),
+    material
+  );
+  mesh.position.set(x,y,z);
+  parent.add(mesh);
+  return mesh;
+}
+
+// Corps
+avatarCapsule(runner,0.22,0.35,shirt,0,1.05,0);
+avatarSphere(runner,0,0.77,0,0.22,0.16,0.15,shorts);
+avatarSphere(runner,0,1.34,0,0.09,0.10,0.09,skin);
+
+// Tête
+const head = new THREE.Group();
+head.position.set(0,1.59,0);
+runner.add(head);
+
+avatarSphere(head,0,0,0,0.23,0.28,0.21,skin);
+
+// Cheveux
+avatarSphere(head,0,0.19,-0.015,0.235,0.13,0.22,hair);
+avatarSphere(head,-0.16,0.10,0.02,0.075,0.16,0.13,hair);
+avatarSphere(head,0.16,0.10,0.02,0.075,0.16,0.13,hair);
+
+// Visage
+avatarSphere(head,-0.085,0.025,0.195,0.025,0.035,0.018,eyes);
+avatarSphere(head,0.085,0.025,0.195,0.025,0.035,0.018,eyes);
+avatarSphere(head,0,-0.045,0.215,0.035,0.045,0.035,skin);
+
+const smile = new THREE.Mesh(
+  new THREE.TorusGeometry(0.055,0.009,8,20,Math.PI),
+  mouthMat
 );
-body.position.y=1.35;
-body.castShadow=true;torso.add(body);
+smile.position.set(0,-0.115,0.195);
+smile.rotation.z=Math.PI;
+head.add(smile);
 
-const head=sphere(torso,.31,skin,0,2.05,0);
-sphere(torso,.32,hair,0,2.23,-.04);
-sphere(torso,.055,white,.12,2.08,.27);
-sphere(torso,.055,white,-.12,2.08,.27);
-sphere(torso,.025,mat(0x292929),.12,2.08,.32);
-sphere(torso,.025,mat(0x292929),-.12,2.08,.32);
+// Queue de cheval
+const ponytail = avatarSphere(head,0.02,0.10,-0.25,0.07,0.17,0.08,hair);
 
-const hips=new THREE.Group();
-hips.position.y=.95;
-runner.add(hips);
+// Jambes
+const legL = new THREE.Group();
+const legR = new THREE.Group();
+legL.position.set(-0.115,0.73,0);
+legR.position.set(0.115,0.73,0);
+runner.add(legL,legR);
 
-const legL=limb(hips,.75,.115,shorts);
-const legR=limb(hips,.75,.115,shorts);
-legL.position.x=-.17;
-legR.position.x=.17;
-const lowerL=limb(legL,.65,.085,skin);
-const lowerR=limb(legR,.65,.085,skin);
-lowerL.position.y=-.7;
-lowerR.position.y=-.7;
+avatarCapsule(legL,0.085,0.22,shorts,0,-0.15,0);
+avatarCapsule(legR,0.085,0.22,shorts,0,-0.15,0);
 
-const footL=box(.23,.12,.4,shoes,0,0,0);
-const footR=box(.23,.12,.4,shoes,0,0,0);
-legL.add(footL);legR.add(footR);
-footL.position.set(0,-1.05,.12);
-footR.position.set(0,-1.05,.12);
+// Bas des jambes
+const lowerL = new THREE.Group();
+const lowerR = new THREE.Group();
+lowerL.position.y=-0.34;
+lowerR.position.y=-0.34;
+legL.add(lowerL);
+legR.add(lowerR);
 
-const armL=limb(torso,.75,.09,skin);
-const armR=limb(torso,.75,.09,skin);
-armL.position.set(-.39,1.65,0);
-armR.position.set(.39,1.65,0);
+avatarCapsule(lowerL,0.065,0.23,skin,0,-0.14,0);
+avatarCapsule(lowerR,0.065,0.23,skin,0,-0.14,0);
 
-// Vêtement femme / homme
-let female=false;
-window.setRunnerAvatar=function(value){
- female=!!value;
- shirt.color.set(female?0xe84d9b:0x16b8e4);
+// Chaussures
+avatarSphere(lowerL,0,-0.31,0.075,0.105,0.075,0.17,shoes);
+avatarSphere(lowerR,0,-0.31,0.075,0.105,0.17,shoes);
+
+// Bras
+const armL = new THREE.Group();
+const armR = new THREE.Group();
+armL.position.set(-0.27,1.24,0);
+armR.position.set(0.27,1.24,0);
+runner.add(armL,armR);
+
+avatarCapsule(armL,0.075,0.20,shirt,0,-0.14,0);
+avatarCapsule(armR,0.075,0.20,shirt,0,-0.14,0);
+
+avatarSphere(armL,0,-0.29,0,0.065,0.07,0.065,skin);
+avatarSphere(armR,0,-0.29,0,0.065,0.07,0.065,skin);
+
+// Ajout dans la scène
+scene.add(runner);
+
+// Choix homme / femme
+window.setRunnerAvatar = function(value) {
+  const female = value === true || value === "female" || value === "femme";
+  shirt.color.set(female ? 0xe94fa5 : 0x168cff);
+  shorts.color.set(female ? 0x542b79 : 0x172b55);
+  ponytail.visible = female;
 };
 
 // Animation
