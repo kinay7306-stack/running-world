@@ -5,239 +5,128 @@ HTML
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101a35">
+<meta name="theme-color" content="#101d43">
 <title>RUNNING WORLD</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#101a35;color:white;font-family:Arial,sans-serif;text-align:center}
-h1{color:#55d9ff;font-size:30px}
-.sub{color:#b9c9e8}
-.card{background:#1b2b50;border-radius:18px;padding:18px;margin:16px auto;max-width:460px}
-.avatar{font-size:90px;padding:15px}
-.stats{display:flex;gap:8px}
-.stat{background:#263b65;border-radius:12px;padding:12px;flex:1;font-size:13px}
-.stat strong{display:block;color:#55d9ff;font-size:23px;margin-top:7px}
-button{border:0;border-radius:25px;padding:13px 17px;margin:6px;font-size:15px;font-weight:bold}
-.selected,.start{background:#32d879;color:#092817}
-.other{background:#34476d;color:white}
-.stop{background:#ffb44d;color:#30200a}
-.progress{height:14px;background:#34476d;border-radius:20px;overflow:hidden}
-#bar{height:100%;width:0;background:#32d879}
-.city{display:inline-block;background:#263b65;padding:12px;border-radius:12px;margin:5px}
-.locked{opacity:.45}
-.small{font-size:13px;color:#b9c9e8}
-select{display:block;width:100%;padding:13px;margin:9px 0;border-radius:10px;background:#263b65;color:white;border:1px solid #52688e;font-size:16px}
-label{display:block;text-align:left;margin-top:14px;color:#b9c9e8}
+body{margin:0;background:#101d43;color:white;font-family:Arial,sans-serif}
+.app{max-width:520px;margin:auto;min-height:100vh;padding:15px}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:900;color:#ffd94a}
+.stats{display:flex;gap:8px;font-size:13px}
+.pill{background:#263b68;padding:9px;border-radius:20px}
+.level{margin-top:15px;background:#263b68;padding:12px;border-radius:15px}
+.bar{height:9px;background:#111d3b;border-radius:10px;margin-top:8px;overflow:hidden}
+.bar div{width:65%;height:100%;background:#ffcf37}
+.world{height:360px;margin-top:15px;border-radius:25px;overflow:hidden;position:relative;background:linear-gradient(#54c9fa 0%,#b4edff 57%,#69bf66 58%,#268b48 100%)}
+.sun{position:absolute;right:28px;top:25px;width:55px;height:55px;background:#ffe56c;border-radius:50%;box-shadow:0 0 35px #fff3a0}
+.cloud{position:absolute;font-size:42px}
+.c1{top:50px;left:25px}.c2{top:100px;right:45px}
+.hill{position:absolute;bottom:80px;width:150%;height:150px;left:-25%;background:#57a95d;border-radius:50% 50% 0 0}
+.road{position:absolute;bottom:-75px;left:18%;width:64%;height:235px;background:#64758c;transform:perspective(180px) rotateX(15deg);border:8px solid #8796a7;border-radius:50% 50% 0 0}
+.road:after{content:"";position:absolute;left:49%;height:100%;border-left:5px dashed white}
+.monument{position:absolute;bottom:115px;font-size:65px;filter:drop-shadow(3px 5px 2px #315b48)}
+.m1{left:15px}.m2{right:12px}
+.runner{position:absolute;bottom:23px;left:50%;transform:translateX(-50%);font-size:100px;filter:drop-shadow(3px 6px 3px #34445a)}
+.worldtitle{position:absolute;top:12px;left:0;right:0;text-align:center;color:#17355a;font-weight:900;font-size:19px;text-shadow:0 1px white}
+.distance{margin-top:15px;background:#263b68;border-radius:18px;padding:15px;text-align:center}
+.km{font-size:42px;font-weight:900;color:#65edb1}
+.reward{color:#ffd94a;margin-top:7px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
+.action{background:#263b68;border-radius:15px;padding:13px 4px;text-align:center;font-size:13px}
+.action span{display:block;font-size:25px;margin-bottom:6px}
+button{border:0;cursor:pointer;color:white;font-weight:bold}
+.start{width:100%;margin-top:15px;padding:19px;background:linear-gradient(90deg,#21d58b,#0abf72);border-radius:18px;font-size:19px;box-shadow:0 5px #087e53}
+.secondary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.secondary button{padding:14px;background:#405783;border-radius:14px}
+.message{text-align:center;color:#b9c9e8;font-size:12px;margin:15px 0}
 </style>
 </head>
 <body>
-
-<h1>🌍 RUNNING WORLD</h1>
-<p class="sub">Chaque kilomètre te fait voyager !</p>
-
-<div class="card">
-<h2>🧑 Mon personnage</h2>
-<div class="avatar" id="avatar">🏃</div>
-<h3 id="avatarName">Coureur</h3>
-
-<button id="maleBtn" class="selected" onclick="chooseAvatar('male')">🏃 Homme</button>
-<button id="femaleBtn" class="other" onclick="chooseAvatar('female')">🏃‍♀️ Femme</button>
-
-<label for="hair">💇 Coiffure</label>
-<select id="hair" onchange="changeStyle()">
-<option value="💇">Cheveux courts</option>
-<option value="🦱">Cheveux bouclés</option>
-<option value="🧑‍🦰">Cheveux roux</option>
-<option value="🧑‍🦳">Cheveux gris</option>
-</select>
-
-<label for="outfit">👕 Tenue de sport</label>
-<select id="outfit" onchange="changeStyle()">
-<option value="🔵">Tenue bleue</option>
-<option value="🔴">Tenue rouge</option>
-<option value="🟢">Tenue verte</option>
-<option value="🟡">Tenue jaune</option>
-<option value="⚫">Tenue noire</option>
-</select>
-
-<label for="shoes">👟 Chaussures</label>
-<select id="shoes" onchange="changeStyle()">
-<option value="👟">Baskets classiques</option>
-<option value="🥾">Chaussures de trail</option>
-<option value="👞">Chaussures de compétition</option>
-</select>
-
-<p class="small">Tes choix sont sauvegardés automatiquement.</p>
-</div>
-
-<div class="card">
-<h2>📊 Ma progression</h2>
+<div class="app">
+<header>
+<div class="logo">🌍 RUNNING WORLD</div>
 <div class="stats">
-<div class="stat">Kilomètres<strong id="km">0</strong></div>
-<div class="stat">XP<strong id="xp">0</strong></div>
-<div class="stat">Pièces<strong id="coins">0</strong></div>
+<div class="pill">🪙 <b id="coins">120</b></div>
+<div class="pill">🏆 Niveau 12</div>
 </div>
+</header>
+
+<div class="level">
+<b>⭐ NIVEAU 12</b> <span style="float:right">650 / 1000 XP</span>
+<div class="bar"><div></div></div>
 </div>
 
-<div class="card">
-<h2>🎯 Prochaine récompense</h2>
-<p id="goal">5 km pour débloquer Paris !</p>
-<div class="progress"><div id="bar"></div></div>
-<p class="small">Une récompense tous les 5 km</p>
+<div class="world">
+<div class="sun"></div>
+<div class="cloud c1">☁️</div>
+<div class="cloud c2">☁️</div>
+<div class="worldtitle">TON MONDE DE COURSE</div>
+<div class="hill"></div>
+<div class="monument m1">🗼</div>
+<div class="monument m2">🏛️</div>
+<div class="road"></div>
+<div class="runner" id="runner">🏃‍♂️</div>
 </div>
 
-<div class="card">
-<h2>🏃 Ma course</h2>
-<button class="start" onclick="startRun()">▶ Commencer à courir</button>
-<button class="stop" onclick="stopRun()">■ Arrêter</button>
-<p id="status">Prêt pour l'aventure ?</p>
-<p class="small">Autorise la localisation pour utiliser le GPS.</p>
+<div class="distance">
+<div style="font-size:14px">TA DISTANCE PARCOURUE</div>
+<div class="km"><span id="km">0</span> km</div>
+<div class="reward">🎁 Prochaine récompense : 5 km</div>
 </div>
 
-<div class="card">
-<h2>🌆 Mes destinations</h2>
-<div id="cities"></div>
+<div class="actions">
+<button class="action" onclick="show('Médailles 🏅')"><span>🏅</span>Médailles</button>
+<button class="action" onclick="show('Villes 🌍')"><span>🏙️</span>Villes</button>
+<button class="action" onclick="show('Classement 🏆')"><span>🥇</span>Classement</button>
 </div>
 
-<div class="card">
-<h2>🏅 Mes médailles</h2>
-<div id="medals"></div>
+<button class="start" onclick="startRun()">🏃 COMMENCER À COURIR</button>
+
+<div class="secondary">
+<button onclick="changeAvatar()">👤 Mon Avatar</button>
+<button onclick="show('Mon Monde 🌎')">🌎 Mon Monde</button>
+</div>
+<div class="message" id="message">Chaque kilomètre te rapproche d'une nouvelle aventure !</div>
 </div>
 
 <script>
-function saved(key,fallback){
-  try{
-    const value=localStorage.getItem("rw_"+key);
-    return value===null?fallback:JSON.parse(value);
-  }catch(e){return fallback;}
+let km=Number(localStorage.getItem('rw3d_km')||0);
+let coins=Number(localStorage.getItem('rw3d_coins')||120);
+let running=false;
+let avatar=0;
+let seconds=0;
+let timer=null;
+
+function refresh(){
+document.getElementById('km').textContent=km.toFixed(1);
+document.getElementById('coins').textContent=coins;
 }
-
-let km=saved("km",0);
-let xp=saved("xp",0);
-let coins=saved("coins",0);
-let avatar=saved("avatar","male");
-let hair=saved("hair","💇");
-let outfit=saved("outfit","🔵");
-let shoes=saved("shoes","👟");
-let unlocked=saved("unlocked",0);
-let watch=null;
-let last=null;
-
-const cities=["Paris","New York","Rome","Tokyo","Londres","Rio de Janeiro"];
-
-function save(){
-  localStorage.setItem("rw_km",JSON.stringify(km));
-  localStorage.setItem("rw_xp",JSON.stringify(xp));
-  localStorage.setItem("rw_coins",JSON.stringify(coins));
-  localStorage.setItem("rw_avatar",JSON.stringify(avatar));
-  localStorage.setItem("rw_hair",JSON.stringify(hair));
-  localStorage.setItem("rw_outfit",JSON.stringify(outfit));
-  localStorage.setItem("rw_shoes",JSON.stringify(shoes));
-  localStorage.setItem("rw_unlocked",JSON.stringify(unlocked));
+function changeAvatar(){
+avatar=1-avatar;
+document.getElementById('runner').textContent=avatar?'🏃‍♀️':'🏃‍♂️';
 }
-
-function chooseAvatar(choice){
-  avatar=choice;
-  showAvatar();
-  save();
+function show(text){
+document.getElementById('message').textContent=text;
 }
-
-function showAvatar(){
-  const person=avatar==="male"?"🏃":"🏃‍♀️";
-  document.getElementById("avatar").textContent=person+" "+hair+" "+outfit+" "+shoes;
-  document.getElementById("avatarName").textContent=avatar==="male"?"Mon coureur":"Ma coureuse";
-  document.getElementById("maleBtn").className=avatar==="male"?"selected":"other";
-  document.getElementById("femaleBtn").className=avatar==="female"?"selected":"other";
-  document.getElementById("hair").value=hair;
-  document.getElementById("outfit").value=outfit;
-  document.getElementById("shoes").value=shoes;
-}
-
-function changeStyle(){
-  hair=document.getElementById("hair").value;
-  outfit=document.getElementById("outfit").value;
-  shoes=document.getElementById("shoes").value;
-  showAvatar();
-  save();
-}
-
-function renderCities(){
-  document.getElementById("cities").innerHTML=cities.map((city,i)=>{
-    const open=km>=(i+1)*5;
-    return `<div class="city ${open?"":"locked"}">${open?"🏅":"🔒"} ${city}<br><small>${(i+1)*5} km</small></div>`;
-  }).join("");
-}
-
-function renderMedals(){
-  document.getElementById("medals").innerHTML=cities.map((city,i)=>{
-    return `<span style="display:inline-block;padding:8px">${km>=(i+1)*5?"🏅":"⚫"}<br>${city}</span>`;
-  }).join("");
-}
-
-function update(){
-  document.getElementById("km").textContent=km.toFixed(2);
-  document.getElementById("xp").textContent=xp;
-  document.getElementById("coins").textContent=coins;
-  let next=(Math.floor(km/5)+1)*5;
-  document.getElementById("goal").textContent=next+" km pour la prochaine récompense !";
-  document.getElementById("bar").style.width=((km%5)/5*100)+"%";
-  renderCities();
-  renderMedals();
-  save();
-}
-
-function checkReward(){
-  let newUnlocked=Math.floor(km/5);
-  if(newUnlocked>unlocked){
-    unlocked=newUnlocked;
-    let city=cities[newUnlocked-1]||"Nouvelle destination";
-    alert("Bravo ! 🏅 "+city+" est débloquée !");
-  }
-}
-
 function startRun(){
-  if(watch!==null)return;
-  if(!navigator.geolocation){
-    document.getElementById("status").textContent="GPS non disponible.";
-    return;
-  }
-  document.getElementById("status").textContent="Recherche du GPS...";
-  watch=navigator.geolocation.watchPosition(pos=>{
-    let p={lat:pos.coords.latitude,lon:pos.coords.longitude};
-    if(last){
-      let R=6371;
-      let dLat=(p.lat-last.lat)*Math.PI/180;
-      let dLon=(p.lon-last.lon)*Math.PI/180;
-      let a=Math.sin(dLat/2)**2+
-        Math.cos(last.lat*Math.PI/180)*
-        Math.cos(p.lat*Math.PI/180)*
-        Math.sin(dLon/2)**2;
-      let d=2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-      if(d>0.005 && d<0.15){
-        km+=d;
-        xp+=Math.round(d*10);
-        coins+=Math.round(d*2);
-        checkReward();
-        update();
-      }
-    }
-    last=p;
-    document.getElementById("status").textContent="🏃 Course en cours !";
-  },()=>{
-    document.getElementById("status").textContent="GPS indisponible : vérifie les autorisations.";
-  },{enableHighAccuracy:true,maximumAge:0});
+if(running){
+clearInterval(timer);
+running=false;
+document.querySelector('.start').textContent='🏃 COMMENCER À COURIR';
+show('Course arrêtée. Le GPS sera intégré dans la prochaine étape.');
+return;
 }
-
-function stopRun(){
-  if(watch!==null)navigator.geolocation.clearWatch(watch);
-  watch=null;
-  last=null;
-  document.getElementById("status").textContent="Course terminée ! Bravo !";
-  save();
+running=true;
+seconds=0;
+document.querySelector('.start').textContent='⏹ ARRÊTER LA COURSE';
+show('Chronomètre de test démarré ! Le GPS réel reste à intégrer.');
+timer=setInterval(()=>{
+seconds++;
+show('Chronomètre de test : '+Math.floor(seconds/60)+' min '+seconds%60+' s');
+},1000);
 }
-
-showAvatar();
-update();
+refresh();
 </script>
 </body>
 </html>
