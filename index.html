@@ -1,4 +1,201 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a35">
+<title>RUNNING WORLD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#101a35;color:white;font-family:Arial,sans-serif;text-align:center}
+h1{color:#55d9ff;font-size:30px}
+.sub{color:#b9c9e8}
+.card{background:#1b2b50;border-radius:18px;padding:18px;margin:16px auto;max-width:460px}
+.avatar{font-size:76px;margin:8px}
+.stats{display:flex;gap:8px}
+.stat{background:#263b65;border-radius:12px;padding:12px;flex:1;font-size:13px}
+.stat strong{display:block;color:#55d9ff;font-size:23px;margin-top:7px}
+button{border:0;border-radius:25px;padding:13px 17px;margin:6px;font-size:15px;font-weight:bold}
+.selected{background:#32d879;color:#092817}
+.other{background:#34476d;color:white}
+.start{background:#32d879;color:#092817}
+.stop{background:#ffb44d;color:#30200a}
+.progress{height:14px;background:#34476d;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0;background:#32d879}
+.city{display:inline-block;background:#263b65;padding:12px;border-radius:12px;margin:5px}
+.locked{opacity:.45}
+.small{font-size:13px;color:#b9c9e8}
+</style>
+</head>
+<body>
+<h1>🌍 RUNNING WORLD</h1>
+<p class="sub">Chaque kilomètre te fait voyager !</p>
+
+<div class="card">
+<h2>🧑 Mon personnage</h2>
+<div class="avatar" id="avatar">🏃</div>
+<p id="avatarName">Coureur</p>
+<button id="maleBtn" class="selected" onclick="chooseAvatar('male')">🏃 Homme</button>
+<button id="femaleBtn" class="other" onclick="chooseAvatar('female')">🏃‍♀️ Femme</button>
+<p class="small">Choisis ton avatar de départ</p>
+</div>
+
+<div class="card">
+<h2>📊 Ma progression</h2>
+<div class="stats">
+<div class="stat">Kilomètres<strong id="km">0</strong></div>
+<div class="stat">XP<strong id="xp">0</strong></div>
+<div class="stat">Pièces<strong id="coins">0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>🎯 Prochaine récompense</h2>
+<p id="goal">5 km pour débloquer Paris !</p>
+<div class="progress"><div id="bar"></div></div>
+<p class="small">Une récompense tous les 5 km</p>
+</div>
+
+<div class="card">
+<h2>🏃 Ma course</h2>
+<button class="start" onclick="startRun()">▶ Commencer à courir</button>
+<button class="stop" onclick="stopRun()">■ Arrêter</button>
+<p id="status">Prêt pour l'aventure ?</p>
+<p class="small">Autorise la localisation pour utiliser le GPS.</p>
+</div>
+
+<div class="card">
+<h2>🌆 Mes destinations</h2>
+<div id="cities"></div>
+</div>
+
+<div class="card">
+<h2>🏅 Mes médailles</h2>
+<div id="medals">Aucune médaille pour le moment</div>
+</div>
+
+<script>
+const saved = (key, fallback) => {
+  const value = localStorage.getItem("rw_"+key);
+  return value === null ? fallback : JSON.parse(value);
+};
+
+let km=saved("km",0);
+let xp=saved("xp",0);
+let coins=saved("coins",0);
+let avatar=saved("avatar","male");
+let unlocked=saved("unlocked",0);
+let watch=null;
+let last=null;
+
+const cities=["Paris","New York","Rome","Tokyo","Londres","Rio de Janeiro"];
+
+function save(){
+  localStorage.setItem("rw_km",JSON.stringify(km));
+  localStorage.setItem("rw_xp",JSON.stringify(xp));
+  localStorage.setItem("rw_coins",JSON.stringify(coins));
+  localStorage.setItem("rw_avatar",JSON.stringify(avatar));
+  localStorage.setItem("rw_unlocked",JSON.stringify(unlocked));
+}
+
+function chooseAvatar(choice){
+  avatar=choice;
+  save();
+  showAvatar();
+}
+
+function showAvatar(){
+  document.getElementById("avatar").textContent=avatar==="male"?"🏃":"🏃‍♀️";
+  document.getElementById("avatarName").textContent=avatar==="male"?"Coureur":"Coureuse";
+  document.getElementById("maleBtn").className=avatar==="male"?"selected":"other";
+  document.getElementById("femaleBtn").className=avatar==="female"?"selected":"other";
+}
+
+function renderCities(){
+  document.getElementById("cities").innerHTML=cities.map((city,i)=>{
+    const open=km>=(i+1)*5;
+    return `<div class="city ${open?"":"locked"}">${open?"🏅":"🔒"} ${city}<br><small>${(i+1)*5} km</small></div>`;
+  }).join("");
+}
+
+function renderMedals(){
+  let html="";
+  cities.forEach((city,i)=>{
+    html+=`<span style="display:inline-block;padding:8px">${km>=(i+1)*5?"🏅":"⚫"}<br>${city}</span>`;
+  });
+  document.getElementById("medals").innerHTML=html;
+}
+
+function update(){
+  document.getElementById("km").textContent=km.toFixed(2);
+  document.getElementById("xp").textContent=xp;
+  document.getElementById("coins").textContent=coins;
+  let next=(Math.floor(km/5)+1)*5;
+  document.getElementById("goal").textContent=next+" km pour la prochaine récompense !";
+  document.getElementById("bar").style.width=((km%5)/5*100)+"%";
+  renderCities();
+  renderMedals();
+  save();
+}
+
+function checkReward(){
+  let newUnlocked=Math.floor(km/5);
+  if(newUnlocked>unlocked){
+    unlocked=newUnlocked;
+    let city=cities[newUnlocked-1]||"Nouvelle destination";
+    alert("Bravo ! 🏅 "+city+" est débloquée !");
+  }
+}
+
+function startRun(){
+  if(watch!==null)return;
+  if(!navigator.geolocation){
+    document.getElementById("status").textContent="GPS non disponible sur ce navigateur.";
+    return;
+  }
+  document.getElementById("status").textContent="Recherche du GPS...";
+  watch=navigator.geolocation.watchPosition(pos=>{
+    let p={lat:pos.coords.latitude,lon:pos.coords.longitude};
+    if(last){
+      let R=6371;
+      let dLat=(p.lat-last.lat)*Math.PI/180;
+      let dLon=(p.lon-last.lon)*Math.PI/180;
+      let a=Math.sin(dLat/2)**2+
+        Math.cos(last.lat*Math.PI/180)*
+        Math.cos(p.lat*Math.PI/180)*
+        Math.sin(dLon/2)**2;
+      let d=2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+      if(d>0.005 && d<0.15){
+        km+=d;
+        xp+=Math.round(d*10);
+        coins+=Math.round(d*2);
+        checkReward();
+        update();
+      }
+    }
+    last=p;
+    document.getElementById("status").textContent="🏃 Course en cours !";
+  },err=>{
+    document.getElementById("status").textContent="GPS indisponible : vérifie les autorisations.";
+  },{enableHighAccuracy:true,maximumAge:0});
+}
+
+function stopRun(){
+  if(watch!==null)navigator.geolocation.clearWatch(watch);
+  watch=null;
+  last=null;
+  document.getElementById("status").textContent="Course terminée ! Bravo !";
+  save();
+}
+
+showAvatar();
+update();
+</script>
+</body>
+</html>
+
+HTML
 
 <!DOCTYPE html>
 <html lang="fr">
