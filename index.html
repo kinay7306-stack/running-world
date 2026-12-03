@@ -1,1 +1,117 @@
 
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101a35">
+<title>RUNNING WORLD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101a35;color:white;font-family:Arial,sans-serif;text-align:center;padding:20px}
+h1{color:#55d9ff;font-size:30px;margin-top:25px}
+.subtitle{color:#b9c9e8}
+.card{background:#1b2b50;border-radius:18px;padding:20px;margin:18px auto;max-width:430px}
+.avatar{font-size:75px}
+.stats{display:flex;justify-content:space-around;gap:8px}
+.stat{background:#263b65;padding:12px;border-radius:12px;flex:1}
+.stat strong{display:block;font-size:23px;color:#55d9ff;margin-top:6px}
+button{border:0;border-radius:30px;padding:15px 22px;font-size:17px;font-weight:bold;margin:8px;cursor:pointer}
+.start{background:#32d879;color:#092817}
+.stop{background:#ffb44d;color:#30200a}
+.progress{background:#34476d;height:14px;border-radius:20px;overflow:hidden;margin:15px 0}
+#bar{height:100%;width:0;background:#32d879;transition:width .3s}
+.reward{font-size:14px;color:#ffda79}
+.city{display:inline-block;background:#263b65;padding:12px;border-radius:12px;margin:5px}
+</style>
+</head>
+<body>
+<h1>🌍 RUNNING WORLD</h1>
+<p class="subtitle">Chaque kilomètre te fait voyager !</p>
+
+<div class="card">
+<div class="avatar">🏃</div>
+<h2>Mon aventure</h2>
+<div class="stats">
+<div class="stat">Kilomètres<strong id="km">0.00</strong></div>
+<div class="stat">XP<strong id="xp">0</strong></div>
+<div class="stat">Pièces<strong id="coins">0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>🎯 Prochaine récompense</h2>
+<p id="goal">5 km pour débloquer Paris !</p>
+<div class="progress"><div id="bar"></div></div>
+<p class="reward">🏅 Une récompense tous les 5 km</p>
+</div>
+
+<div class="card">
+<h2>🏃 Ma course</h2>
+<button class="start" onclick="startRun()">▶ Commencer à courir</button>
+<button class="stop" onclick="stopRun()">■ Arrêter</button>
+<p id="status">Prêt pour l'aventure ?</p>
+</div>
+
+<div class="card">
+<h2>🌆 Mes destinations</h2>
+<div class="city">🔒 Paris – 5 km</div>
+<div class="city">🔒 New York – 10 km</div>
+<div class="city">🔒 Rome – 15 km</div>
+</div>
+
+<div class="card">
+<h2>🏅 Mes médailles</h2>
+<p id="medals">Aucune médaille pour le moment</p>
+</div>
+
+<script>
+let km=0,xp=0,coins=0,watch=null,last=null;
+let unlocked=0;
+function update(){
+document.getElementById("km").textContent=km.toFixed(2);
+document.getElementById("xp").textContent=xp;
+document.getElementById("coins").textContent=coins;
+let next=(Math.floor(km/5)+1)*5;
+document.getElementById("goal").textContent=next+" km pour la prochaine récompense !";
+document.getElementById("bar").style.width=((km%5)/5*100)+"%";
+}
+function startRun(){
+if(watch!==null)return;
+if(!navigator.geolocation){alert("GPS non disponible");return;}
+document.getElementById("status").textContent="Recherche du GPS...";
+watch=navigator.geolocation.watchPosition(pos=>{
+let p={lat:pos.coords.latitude,lon:pos.coords.longitude};
+if(last){
+let R=6371;
+let dLat=(p.lat-last.lat)*Math.PI/180;
+let dLon=(p.lon-last.lon)*Math.PI/180;
+let a=Math.sin(dLat/2)**2+Math.cos(last.lat*Math.PI/180)*Math.cos(p.lat*Math.PI/180)*Math.sin(dLon/2)**2;
+let d=2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+if(d<0.5&&d>0.003){km+=d;xp+=Math.round(d*10);coins+=Math.round(d*2);checkReward();update();}
+}
+last=p;
+document.getElementById("status").textContent="🏃 Course en cours !";
+},err=>{document.getElementById("status").textContent="GPS indisponible : vérifie les autorisations.";},{enableHighAccuracy:true,maximumAge:0});
+}
+function stopRun(){
+if(watch!==null)navigator.geolocation.clearWatch(watch);
+watch=null;last=null;
+document.getElementById("status").textContent="Course terminée ! Bravo !";
+}
+function checkReward(){
+let n=Math.floor(km/5);
+if(n>unlocked){
+unlocked=n;
+let cities=["Paris","New York","Rome","Tokyo","Londres","Rio"];
+let city=cities[n-1]||"Nouvelle ville";
+document.getElementById("medals").textContent+=" 🏅 "+city;
+document.querySelectorAll(".city")[0].textContent="🏅 Paris – 5 km";
+alert("Bravo ! "+city+" débloquée !");
+}
+}
+update();
+</script>
+</body>
+</html>
